@@ -29,7 +29,7 @@ Future<void> main(List<String> arguments) async {
     } else if (arguments[i] == '--no-color') {
       setColorEnabled(enabled: false);
     } else if (arguments[i] == '--version') {
-      print('space-cli 0.1.0');
+      print('space-cli 0.2.0');
       exit(0);
     } else {
       filteredArgs.add(arguments[i]);

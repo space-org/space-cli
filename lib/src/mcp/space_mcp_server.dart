@@ -19,7 +19,7 @@ base class SpaceMcpServer extends MCPServer with ToolsSupport {
     required this.deckOperations,
     required this.cardOperations,
   }) : super.fromStreamChannel(
-         implementation: Implementation(name: 'space', version: '0.1.0'),
+         implementation: Implementation(name: 'space', version: '0.2.0'),
          instructions:
              'Use these tools to inspect and edit the locally '
              'synced Space flashcard database.',
