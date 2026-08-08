@@ -28,11 +28,7 @@ void printTable({
     }
   }
 
-  String pad(
-    String s,
-    int width, {
-    bool right = false,
-  }) {
+  String pad(String s, int width, {bool right = false}) {
     final truncated =
         s.length > width ? '${s.substring(0, width - 1)}\u2026' : s;
     return right ? truncated.padLeft(width) : truncated.padRight(width);
@@ -67,13 +63,7 @@ void printTable({
       }
       final isRight =
           rightAlign != null && i < rightAlign.length && rightAlign[i];
-      line.write(
-        pad(
-          i < row.length ? row[i] : '',
-          widths[i],
-          right: isRight,
-        ),
-      );
+      line.write(pad(i < row.length ? row[i] : '', widths[i], right: isRight));
     }
     print(line);
   }

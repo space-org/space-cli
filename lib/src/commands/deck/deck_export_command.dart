@@ -67,15 +67,16 @@ class DeckExportCommand extends Command<void> {
     Map<String, dynamic> deckRow,
     List<Map<String, dynamic>> rows,
   ) {
-    final cards = rows.map((row) {
-      final card = SpaceCard.fromRow(row);
-      return {
-        'id': card.id,
-        'front': card.front,
-        'back': card.back,
-        'position': card.position,
-      };
-    }).toList();
+    final cards =
+        rows.map((row) {
+          final card = SpaceCard.fromRow(row);
+          return {
+            'id': card.id,
+            'front': card.front,
+            'back': card.back,
+            'position': card.position,
+          };
+        }).toList();
 
     final output = {
       'deck': {
@@ -94,12 +95,8 @@ class DeckExportCommand extends Command<void> {
   void _exportCsv(List<Map<String, dynamic>> rows) {
     print('front,back');
     for (final row in rows) {
-      final front = _escapeCsv(
-        stripHtml(row['front'] as String? ?? ''),
-      );
-      final back = _escapeCsv(
-        stripHtml(row['back'] as String? ?? ''),
-      );
+      final front = _escapeCsv(stripHtml(row['front'] as String? ?? ''));
+      final back = _escapeCsv(stripHtml(row['back'] as String? ?? ''));
       print('$front,$back');
     }
   }

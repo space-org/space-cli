@@ -23,7 +23,8 @@ class CardDeleteCommand extends Command<void> {
   String get name => 'delete';
 
   @override
-  String get description => 'Soft-delete one or more cards (sets deletedAt). '
+  String get description =>
+      'Soft-delete one or more cards (sets deletedAt). '
       'LearningState and Repetition history are preserved.';
 
   @override
@@ -79,26 +80,16 @@ class CardDeleteCommand extends Command<void> {
         }
         final existing =
             jsonDecode(raw['data'] as String) as Map<String, dynamic>;
-        final updated = {
-          ...existing,
-          'deletedAt': now,
-          'updatedAt': now,
-        };
+        final updated = {...existing, 'deletedAt': now, 'updatedAt': now};
 
         db
-          ..execute(
-            Queries.updateCardData,
-            [jsonEncode(updated), c.id],
-          )
+          ..execute(Queries.updateCardData, [jsonEncode(updated), c.id])
           ..execute(Queries.insertCrudEntry, [
             jsonEncode({
               'op': 'PATCH',
               'type': 'Card',
               'id': c.id,
-              'data': {
-                'deletedAt': now,
-                'updatedAt': now,
-              },
+              'data': {'deletedAt': now, 'updatedAt': now},
             }),
             txId,
           ]);

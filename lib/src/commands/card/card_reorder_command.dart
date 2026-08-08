@@ -51,9 +51,7 @@ class CardReorderCommand extends Command<void> {
     for (final partial in args.skip(1)) {
       final resolved = _resolveCardInDeck(partial, allCardIds);
       if (resolved == null) {
-        print(
-          red("Card '$partial' not found in this deck."),
-        );
+        print(red("Card '$partial' not found in this deck."));
         return;
       }
       if (orderedIds.contains(resolved)) {
@@ -93,19 +91,13 @@ class CardReorderCommand extends Command<void> {
         data['updatedAt'] = now;
 
         db
-          ..execute(
-            Queries.updateCardData,
-            [jsonEncode(data), cardId],
-          )
+          ..execute(Queries.updateCardData, [jsonEncode(data), cardId])
           ..execute(Queries.insertCrudEntry, [
             jsonEncode({
               'op': 'PATCH',
               'type': 'Card',
               'id': cardId,
-              'data': {
-                'position': i,
-                'updatedAt': now,
-              },
+              'data': {'position': i, 'updatedAt': now},
             }),
             txId,
           ]);
@@ -121,10 +113,7 @@ class CardReorderCommand extends Command<void> {
     );
   }
 
-  String? _resolveCardInDeck(
-    String partial,
-    Set<String> validIds,
-  ) {
+  String? _resolveCardInDeck(String partial, Set<String> validIds) {
     // Exact match
     if (validIds.contains(partial)) {
       return partial;

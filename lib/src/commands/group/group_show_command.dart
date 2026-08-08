@@ -40,10 +40,7 @@ class GroupShowCommand extends Command<void> {
 
     print('');
     printKeyValue('ID', row['id'] as String);
-    printKeyValue(
-      'Name',
-      stripHtml(row['name'] as String? ?? ''),
-    );
+    printKeyValue('Name', stripHtml(row['name'] as String? ?? ''));
     printKeyValue('Deck ID', row['deckId'] as String? ?? 'N/A');
 
     final color = row['color'] as String?;
@@ -59,10 +56,7 @@ class GroupShowCommand extends Command<void> {
     final frontLang = row['frontLanguage'] as String?;
     final backLang = row['backLanguage'] as String?;
     if (frontLang != null || backLang != null) {
-      printKeyValue(
-        'Languages',
-        '${frontLang ?? '—'} → ${backLang ?? '—'}',
-      );
+      printKeyValue('Languages', '${frontLang ?? '—'} → ${backLang ?? '—'}');
     }
 
     if (row['position'] != null) {

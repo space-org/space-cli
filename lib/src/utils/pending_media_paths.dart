@@ -32,14 +32,13 @@ String getDefaultPendingMediaDir() {
     return p.join(home, 'Documents', 'pending_media');
   } else if (Platform.isLinux) {
     final home = Platform.environment['HOME']!;
-    final xdgData = Platform.environment['XDG_DATA_HOME'] ??
+    final xdgData =
+        Platform.environment['XDG_DATA_HOME'] ??
         p.join(home, '.local', 'share');
     return p.join(xdgData, 'app.getspace.space', 'pending_media');
   } else if (Platform.isWindows) {
     final appData = Platform.environment['APPDATA']!;
     return p.join(appData, 'app.getspace.space', 'pending_media');
   }
-  throw UnsupportedError(
-    'Unsupported platform: ${Platform.operatingSystem}',
-  );
+  throw UnsupportedError('Unsupported platform: ${Platform.operatingSystem}');
 }

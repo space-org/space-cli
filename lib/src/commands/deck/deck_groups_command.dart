@@ -65,9 +65,7 @@ class DeckGroupsCommand extends Command<void> {
     }
 
     print('');
-    print(
-      bold(stripHtml(deckRow['name'] as String? ?? 'Deck')),
-    );
+    print(bold(stripHtml(deckRow['name'] as String? ?? 'Deck')));
     print('');
     printTable(
       headers: ['ID', 'Name', 'Cards'],

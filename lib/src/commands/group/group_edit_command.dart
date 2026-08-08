@@ -12,14 +12,8 @@ class GroupEditCommand extends Command<void> {
       ..addOption('name', abbr: 'n', help: 'New group name.')
       ..addOption('color', help: 'New group color.')
       ..addOption('icon', help: 'New group icon.')
-      ..addOption(
-        'front-language',
-        help: 'New front language code.',
-      )
-      ..addOption(
-        'back-language',
-        help: 'New back language code.',
-      );
+      ..addOption('front-language', help: 'New front language code.')
+      ..addOption('back-language', help: 'New back language code.');
   }
 
   final SpaceDatabase db;
@@ -31,7 +25,8 @@ class GroupEditCommand extends Command<void> {
   String get description => "Edit a group's name, color, or icon.";
 
   @override
-  String get invocation => 'space group edit <group-id> '
+  String get invocation =>
+      'space group edit <group-id> '
       '[--name "..."] [--color ...] [--icon ...]';
 
   @override
@@ -72,9 +67,7 @@ class GroupEditCommand extends Command<void> {
         jsonDecode(rawRow['data'] as String) as Map<String, dynamic>;
     final now = DateTime.now().toUtc().toIso8601String();
 
-    final changedFields = <String, dynamic>{
-      'updatedAt': now,
-    };
+    final changedFields = <String, dynamic>{'updatedAt': now};
     if (nameOpt != null) {
       changedFields['name'] = nameOpt;
     }
@@ -98,10 +91,10 @@ class GroupEditCommand extends Command<void> {
       final txId = txRow?['next_tx - 1'] as int?;
 
       db
-        ..execute(
-          Queries.updateCardGroupData,
-          [jsonEncode(updatedData), groupId],
-        )
+        ..execute(Queries.updateCardGroupData, [
+          jsonEncode(updatedData),
+          groupId,
+        ])
         ..execute(Queries.insertCrudEntry, [
           jsonEncode({
             'op': 'PATCH',

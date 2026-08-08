@@ -19,9 +19,10 @@ class Deck {
       frontLanguage: row['frontLanguage'] as String?,
       backLanguage: row['backLanguage'] as String?,
       cardCount: (row['cardCount'] as int?) ?? 0,
-      createdAt: row['createdAt'] != null
-          ? parseUtcDateTime(row['createdAt'] as String)
-          : DateTime.now(),
+      createdAt:
+          row['createdAt'] != null
+              ? parseUtcDateTime(row['createdAt'] as String)
+              : DateTime.now(),
     );
   }
 

@@ -1,11 +1,12 @@
 import 'package:args/command_runner.dart';
 
 import '../../db/database.dart';
-import '../../db/queries.dart';
 import '../../formatting/colors.dart';
 import '../../formatting/html_stripper.dart';
 import '../../formatting/table_printer.dart';
-import '../../models/card.dart';
+import '../../operations/card_operations.dart';
+import '../../operations/operation_error.dart';
+import '../../operations/operation_models.dart';
 
 class CardSearchCommand extends Command<void> {
   CardSearchCommand(this.db);
@@ -29,34 +30,31 @@ class CardSearchCommand extends Command<void> {
     }
 
     final query = args.join(' ');
-    final pattern = '%$query%';
-    final rows = db.query(Queries.searchCards, [pattern, pattern]);
-
-    if (rows.isEmpty) {
-      print("No cards matching '$query'.");
+    late final List<CardSearchItem> items;
+    try {
+      items = CardOperations(db, db).searchCards(query, limit: 50);
+    } on SpaceOperationException catch (error) {
+      print(red(error.message));
       return;
     }
-
-    final tableRows = <List<String>>[];
-
-    for (final row in rows) {
-      final card = SpaceCard.fromRow(row);
-      final front = stripHtml(card.front);
-      final deckName = stripHtml(row['deckName'] as String? ?? '');
-
-      tableRows.add([
-        card.id.substring(0, 8),
-        deckName,
-        front,
-      ]);
+    if (items.isEmpty) {
+      print("No cards matching '$query'.");
+      return;
     }
 
     print('');
     printTable(
       headers: ['ID', 'Deck', 'Front'],
-      rows: tableRows,
+      rows: [
+        for (final item in items)
+          [
+            item.card.id.substring(0, 8),
+            stripHtml(item.deckName),
+            stripHtml(item.card.front),
+          ],
+      ],
     );
     print('');
-    print(dim('${rows.length} result(s) for "$query"'));
+    print(dim('${items.length} result(s) for "$query"'));
   }
 }

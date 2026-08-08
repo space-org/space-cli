@@ -100,20 +100,14 @@ class GroupMoveCardsCommand extends Command<void> {
         final cardId = row['id'] as String;
         final existing =
             jsonDecode(row['data'] as String) as Map<String, dynamic>;
-        final changed = <String, dynamic>{
-          'groupId': toId,
-          'updatedAt': now,
-        };
+        final changed = <String, dynamic>{'groupId': toId, 'updatedAt': now};
         final merged = {...existing, ...changed};
 
         final txRow = db.queryOne(Queries.getNextTxId);
         final txId = txRow?['next_tx - 1'] as int?;
 
         db
-          ..execute(
-            Queries.updateCardData,
-            [jsonEncode(merged), cardId],
-          )
+          ..execute(Queries.updateCardData, [jsonEncode(merged), cardId])
           ..execute(Queries.insertCrudEntry, [
             jsonEncode({
               'op': 'PATCH',

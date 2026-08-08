@@ -14,7 +14,8 @@ class GroupDeleteCommand extends Command<void> {
         'force',
         abbr: 'f',
         negatable: false,
-        help: 'Delete groups even if they contain cards. '
+        help:
+            'Delete groups even if they contain cards. '
             'Cards are unassigned (groupId set to null).',
       )
       ..addFlag(
@@ -30,11 +31,13 @@ class GroupDeleteCommand extends Command<void> {
   String get name => 'delete';
 
   @override
-  String get description => 'Delete one or more groups. '
+  String get description =>
+      'Delete one or more groups. '
       'Cards keep existing (groupId is unassigned).';
 
   @override
-  String get invocation => 'space group delete <group-id> [<group-id>...] '
+  String get invocation =>
+      'space group delete <group-id> [<group-id>...] '
       '[--force] [--dry-run]';
 
   @override
@@ -55,10 +58,11 @@ class GroupDeleteCommand extends Command<void> {
         print(red("Group '$partial' not found."));
         return;
       }
-      final cardIds = db
-          .query(Queries.cardIdsForGroup, [groupId])
-          .map((r) => r['id'] as String)
-          .toList();
+      final cardIds =
+          db
+              .query(Queries.cardIdsForGroup, [groupId])
+              .map((r) => r['id'] as String)
+              .toList();
       resolved.add(
         _ResolvedGroup(
           id: groupId,
@@ -106,20 +110,14 @@ class GroupDeleteCommand extends Command<void> {
       for (final g in resolved) {
         // Unassign cards locally + queue PATCH per card.
         if (g.cardIds.isNotEmpty) {
-          db.execute(
-            Queries.unassignCardsFromGroup,
-            [now, g.id],
-          );
+          db.execute(Queries.unassignCardsFromGroup, [now, g.id]);
           for (final cardId in g.cardIds) {
             db.execute(Queries.insertCrudEntry, [
               jsonEncode({
                 'op': 'PATCH',
                 'type': 'Card',
                 'id': cardId,
-                'data': {
-                  'groupId': null,
-                  'updatedAt': now,
-                },
+                'data': {'groupId': null, 'updatedAt': now},
               }),
               txId,
             ]);
@@ -141,10 +139,7 @@ class GroupDeleteCommand extends Command<void> {
 
         // Best-effort cleanup of local-only Drift table.
         try {
-          db.execute(
-            Queries.deleteDeactivatedGroupByGroupId,
-            [g.id],
-          );
+          db.execute(Queries.deleteDeactivatedGroupByGroupId, [g.id]);
         } on Object {
           // Table may not exist on older DBs — ignore.
         }
@@ -153,16 +148,18 @@ class GroupDeleteCommand extends Command<void> {
 
     if (resolved.length == 1) {
       final g = resolved.first;
-      final suffix = g.cardIds.isEmpty
-          ? '${g.cardIds.length} cards'
-          : '${g.cardIds.length} cards unassigned';
+      final suffix =
+          g.cardIds.isEmpty
+              ? '${g.cardIds.length} cards'
+              : '${g.cardIds.length} cards unassigned';
       print(green('Deleted 1 group: ${g.name} ($suffix)'));
     } else {
       print(green('Deleted ${resolved.length} groups:'));
       for (final g in resolved) {
-        final suffix = g.cardIds.isEmpty
-            ? '${g.cardIds.length} cards'
-            : '${g.cardIds.length} cards unassigned';
+        final suffix =
+            g.cardIds.isEmpty
+                ? '${g.cardIds.length} cards'
+                : '${g.cardIds.length} cards unassigned';
         print('  - ${g.name} ($suffix)');
       }
     }
@@ -173,10 +170,9 @@ class GroupDeleteCommand extends Command<void> {
       return partial;
     }
 
-    final matches = db.query(
-      'SELECT id FROM "CardGroup" WHERE id LIKE ?',
-      ['$partial%'],
-    );
+    final matches = db.query('SELECT id FROM "CardGroup" WHERE id LIKE ?', [
+      '$partial%',
+    ]);
 
     if (matches.length == 1) {
       return matches.first['id'] as String;
@@ -186,11 +182,7 @@ class GroupDeleteCommand extends Command<void> {
 }
 
 class _ResolvedGroup {
-  _ResolvedGroup({
-    required this.id,
-    required this.name,
-    required this.cardIds,
-  });
+  _ResolvedGroup({required this.id, required this.name, required this.cardIds});
 
   final String id;
   final String name;

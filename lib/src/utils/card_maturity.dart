@@ -6,11 +6,11 @@ enum CardMaturity {
   mature;
 
   String get label => switch (this) {
-        newCard => 'New',
-        learning => 'Learning',
-        young => 'Young',
-        mature => 'Mature',
-      };
+    newCard => 'New',
+    learning => 'Learning',
+    young => 'Young',
+    mature => 'Mature',
+  };
 }
 
 /// Computes card maturity from raw FSRS fields.

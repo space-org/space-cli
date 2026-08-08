@@ -85,9 +85,7 @@ class DeckListCommand extends Command<void> {
     print('');
     final summary = StringBuffer('${activeRows.length} deck(s) total');
     if (deactivatedCount > 0) {
-      summary.write(
-        ', $deactivatedCount deaktivierte Decks',
-      );
+      summary.write(', $deactivatedCount deaktivierte Decks');
     }
     print(dim(summary.toString()));
   }

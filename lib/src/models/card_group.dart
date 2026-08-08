@@ -23,9 +23,10 @@ class CardGroup {
       backLanguage: row['backLanguage'] as String?,
       deckId: (row['deckId'] as String?) ?? '',
       position: row['position'] as int?,
-      createdAt: row['createdAt'] != null
-          ? parseUtcDateTime(row['createdAt'] as String)
-          : DateTime.now(),
+      createdAt:
+          row['createdAt'] != null
+              ? parseUtcDateTime(row['createdAt'] as String)
+              : DateTime.now(),
     );
   }
 

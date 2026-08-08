@@ -48,10 +48,7 @@ class DeckShowCommand extends Command<void> {
 
     print('');
     printKeyValue('ID', deckRow['id'] as String);
-    printKeyValue(
-      'Name',
-      stripHtml(deckRow['name'] as String? ?? ''),
-    );
+    printKeyValue('Name', stripHtml(deckRow['name'] as String? ?? ''));
 
     final description = deckRow['description'] as String?;
     if (description != null && description.isNotEmpty) {
@@ -61,10 +58,7 @@ class DeckShowCommand extends Command<void> {
     final frontLang = deckRow['frontLanguage'] as String?;
     final backLang = deckRow['backLanguage'] as String?;
     if (frontLang != null || backLang != null) {
-      printKeyValue(
-        'Languages',
-        '${frontLang ?? '—'} → ${backLang ?? '—'}',
-      );
+      printKeyValue('Languages', '${frontLang ?? '—'} → ${backLang ?? '—'}');
     }
 
     final createdAt = deckRow['createdAt'] as String?;

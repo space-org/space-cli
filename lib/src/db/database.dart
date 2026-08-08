@@ -14,16 +14,14 @@ abstract class SpaceDatabase {
   /// write commands.
   /// Throws [SpaceDbException] if the database cannot be
   /// opened.
-  static SpaceDatabase open({
-    String? dbPath,
-    bool readOnly = true,
-  }) {
+  static SpaceDatabase open({String? dbPath, bool readOnly = true}) {
     final path = dbPath ?? getDefaultDbPath();
 
     if (!File(path).existsSync()) {
       throw SpaceDbException(
         'Database not found at $path. '
         'Is the Space app installed?',
+        code: SpaceDbErrorCode.notFound,
       );
     }
 
@@ -51,13 +49,7 @@ abstract class SpaceDatabase {
 
       return _SqliteSpaceDatabase(db);
     } on SqliteException catch (e) {
-      if (e.message.contains('locked') || e.message.contains('busy')) {
-        throw SpaceDbException(
-          'Database is locked. '
-          'Close the Space app or try again.',
-        );
-      }
-      rethrow;
+      throw _translateSqliteException(e);
     }
   }
 
@@ -69,16 +61,10 @@ abstract class SpaceDatabase {
 
   /// Executes a SELECT query and returns the first row,
   /// or null.
-  Map<String, dynamic>? queryOne(
-    String sql, [
-    List<Object?> params = const [],
-  ]);
+  Map<String, dynamic>? queryOne(String sql, [List<Object?> params = const []]);
 
   /// Executes an INSERT/UPDATE/DELETE statement.
-  void execute(
-    String sql, [
-    List<Object?> params = const [],
-  ]);
+  void execute(String sql, [List<Object?> params = const []]);
 
   /// Runs [body] inside a SQLite transaction.
   void transaction(void Function() body);
@@ -96,8 +82,12 @@ class _SqliteSpaceDatabase implements SpaceDatabase {
     String sql, [
     List<Object?> params = const [],
   ]) {
-    final result = _db.select(sql, params);
-    return result.map(Map<String, dynamic>.from).toList();
+    try {
+      final result = _db.select(sql, params);
+      return result.map(Map<String, dynamic>.from).toList();
+    } on SqliteException catch (error) {
+      throw _translateSqliteException(error);
+    }
   }
 
   @override
@@ -110,21 +100,22 @@ class _SqliteSpaceDatabase implements SpaceDatabase {
   }
 
   @override
-  void execute(
-    String sql, [
-    List<Object?> params = const [],
-  ]) {
-    _db.execute(sql, params);
+  void execute(String sql, [List<Object?> params = const []]) {
+    try {
+      _db.execute(sql, params);
+    } on SqliteException catch (error) {
+      throw _translateSqliteException(error);
+    }
   }
 
   @override
   void transaction(void Function() body) {
-    _db.execute('BEGIN');
+    execute('BEGIN');
     try {
       body();
-      _db.execute('COMMIT');
-    } catch (e) {
-      _db.execute('ROLLBACK');
+      execute('COMMIT');
+    } on Object {
+      execute('ROLLBACK');
       rethrow;
     }
   }
@@ -133,9 +124,25 @@ class _SqliteSpaceDatabase implements SpaceDatabase {
   void dispose() => _db.dispose();
 }
 
+enum SpaceDbErrorCode { notFound, locked, invalid }
+
+SpaceDbException _translateSqliteException(SqliteException error) {
+  if (error.message.contains('locked') || error.message.contains('busy')) {
+    return SpaceDbException(
+      'Database is locked. Close the Space app or try again.',
+      code: SpaceDbErrorCode.locked,
+    );
+  }
+  return SpaceDbException(
+    'The local Space database could not be read or written.',
+  );
+}
+
 class SpaceDbException implements Exception {
-  SpaceDbException(this.message);
+  SpaceDbException(this.message, {this.code = SpaceDbErrorCode.invalid});
+
   final String message;
+  final SpaceDbErrorCode code;
 
   @override
   String toString() => message;

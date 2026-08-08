@@ -30,7 +30,7 @@ const _maxFileBytes = 10 * 1024 * 1024;
 
 class CardAddMediaCommand extends Command<void> {
   CardAddMediaCommand(this.db, {String? mediaDirOverride})
-      : _mediaDirOverride = mediaDirOverride {
+    : _mediaDirOverride = mediaDirOverride {
     argParser
       ..addOption(
         'side',
@@ -60,7 +60,8 @@ class CardAddMediaCommand extends Command<void> {
       'S3 on the next sync.';
 
   @override
-  String get invocation => 'space card add-media <card-id> <file> '
+  String get invocation =>
+      'space card add-media <card-id> <file> '
       '[--side front|back] [--alt "..."]';
 
   @override
@@ -112,8 +113,9 @@ class CardAddMediaCommand extends Command<void> {
       return;
     }
 
-    final mediaDir =
-        Directory(_mediaDirOverride ?? getDefaultPendingMediaDir());
+    final mediaDir = Directory(
+      _mediaDirOverride ?? getDefaultPendingMediaDir(),
+    );
     if (!mediaDir.existsSync()) {
       mediaDir.createSync(recursive: true);
     }
@@ -133,10 +135,7 @@ class CardAddMediaCommand extends Command<void> {
     final newSide = '$existingSide$separator$embed';
 
     final now = DateTime.now().toUtc().toIso8601String();
-    final changedFields = <String, dynamic>{
-      side: newSide,
-      'updatedAt': now,
-    };
+    final changedFields = <String, dynamic>{side: newSide, 'updatedAt': now};
     final updatedData = {...existingData, ...changedFields};
 
     db.transaction(() {
@@ -144,10 +143,7 @@ class CardAddMediaCommand extends Command<void> {
       final txId = txRow?['next_tx - 1'] as int?;
 
       db
-        ..execute(
-          Queries.updateCardData,
-          [jsonEncode(updatedData), cardId],
-        )
+        ..execute(Queries.updateCardData, [jsonEncode(updatedData), cardId])
         ..execute(Queries.insertCrudEntry, [
           jsonEncode({
             'op': 'PATCH',
@@ -162,8 +158,6 @@ class CardAddMediaCommand extends Command<void> {
     print(green('Media attached to $side of card ${cardId.substring(0, 8)}'));
     print('File:  ${dst.path}');
     print('Embed: $embed');
-    print(
-      'The running Space app will upload this to S3 on the next sync.',
-    );
+    print('The running Space app will upload this to S3 on the next sync.');
   }
 }

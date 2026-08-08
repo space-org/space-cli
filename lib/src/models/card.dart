@@ -21,9 +21,10 @@ class SpaceCard {
       deckId: (row['deckId'] as String?) ?? '',
       groupId: row['groupId'] as String?,
       mirrorCardId: row['mirrorCardId'] as String?,
-      createdAt: row['createdAt'] != null
-          ? parseUtcDateTime(row['createdAt'] as String)
-          : DateTime.now(),
+      createdAt:
+          row['createdAt'] != null
+              ? parseUtcDateTime(row['createdAt'] as String)
+              : DateTime.now(),
     );
   }
 

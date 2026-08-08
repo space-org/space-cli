@@ -12,28 +12,11 @@ import '../../utils/id_resolver.dart';
 class GroupCreateCommand extends Command<void> {
   GroupCreateCommand(this.db) {
     argParser
-      ..addOption(
-        'name',
-        abbr: 'n',
-        help: 'Group name.',
-        mandatory: true,
-      )
-      ..addOption(
-        'color',
-        help: 'Group color.',
-      )
-      ..addOption(
-        'icon',
-        help: 'Group icon.',
-      )
-      ..addOption(
-        'front-language',
-        help: 'Front language code (e.g. en, de).',
-      )
-      ..addOption(
-        'back-language',
-        help: 'Back language code (e.g. en, de).',
-      );
+      ..addOption('name', abbr: 'n', help: 'Group name.', mandatory: true)
+      ..addOption('color', help: 'Group color.')
+      ..addOption('icon', help: 'Group icon.')
+      ..addOption('front-language', help: 'Front language code (e.g. en, de).')
+      ..addOption('back-language', help: 'Back language code (e.g. en, de).');
   }
 
   final SpaceDatabase db;
@@ -100,10 +83,7 @@ class GroupCreateCommand extends Command<void> {
       final txId = txRow?['next_tx - 1'] as int?;
 
       db
-        ..execute(
-          Queries.insertCardGroupData,
-          [groupId, jsonEncode(groupData)],
-        )
+        ..execute(Queries.insertCardGroupData, [groupId, jsonEncode(groupData)])
         ..execute(Queries.insertCrudEntry, [
           jsonEncode({
             'op': 'PUT',
@@ -117,8 +97,6 @@ class GroupCreateCommand extends Command<void> {
 
     final deckName = stripHtml(deckRow['name'] as String? ?? 'Deck');
     print(green('Group created in "$deckName"'));
-    print(
-      'ID: ${groupId.substring(0, 8)} ($groupId)',
-    );
+    print('ID: ${groupId.substring(0, 8)} ($groupId)');
   }
 }

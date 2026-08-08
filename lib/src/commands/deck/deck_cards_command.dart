@@ -78,22 +78,13 @@ class DeckCardsCommand extends Command<void> {
         }
       }
 
-      tableRows.add([
-        card.id.substring(0, 8),
-        front,
-        dueStr,
-      ]);
+      tableRows.add([card.id.substring(0, 8), front, dueStr]);
     }
 
     print('');
-    print(
-      bold(stripHtml(deckRow['name'] as String? ?? 'Deck')),
-    );
+    print(bold(stripHtml(deckRow['name'] as String? ?? 'Deck')));
     print('');
-    printTable(
-      headers: ['ID', 'Front', 'Due'],
-      rows: tableRows,
-    );
+    printTable(headers: ['ID', 'Front', 'Due'], rows: tableRows);
     print('');
     print(dim('${rows.length} card(s)'));
   }

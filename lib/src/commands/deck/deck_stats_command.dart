@@ -48,9 +48,7 @@ class DeckStatsCommand extends Command<void> {
     }
 
     print('');
-    print(
-      bold(stripHtml(deckRow['name'] as String? ?? 'Deck')),
-    );
+    print(bold(stripHtml(deckRow['name'] as String? ?? 'Deck')));
     print('');
 
     // Get cards with learning state
@@ -74,9 +72,10 @@ class DeckStatsCommand extends Command<void> {
 
     for (final row in cards) {
       final streakKnown = (row['streakKnown'] as int?) ?? 0;
-      final fsrsStability = row['fsrsStability'] != null
-          ? (row['fsrsStability'] as num).toDouble()
-          : null;
+      final fsrsStability =
+          row['fsrsStability'] != null
+              ? (row['fsrsStability'] as num).toDouble()
+              : null;
       final fsrsState = row['fsrsState'] as int?;
 
       final maturity = computeMaturity(
@@ -100,14 +99,9 @@ class DeckStatsCommand extends Command<void> {
       if (fsrsStability != null &&
           fsrsStability > 0 &&
           row['fsrsLastReview'] != null) {
-        final lastReview = parseUtcDateTime(
-          row['fsrsLastReview'] as String,
-        );
+        final lastReview = parseUtcDateTime(row['fsrsLastReview'] as String);
         final elapsed = now.difference(lastReview).inHours / 24.0;
-        final r = calculateRetrievability(
-          fsrsStability,
-          elapsed,
-        );
+        final r = calculateRetrievability(fsrsStability, elapsed);
         totalRetrievability += r;
         totalStrength += calculateStrength(fsrsStability, r);
         cardsWithStability++;
@@ -127,22 +121,14 @@ class DeckStatsCommand extends Command<void> {
     // Print maturity distribution
     print(bold('Maturity Distribution'));
     _printBar('New', newCount, cards.length, cyan);
-    _printBar(
-      'Learning',
-      learningCount,
-      cards.length,
-      yellow,
-    );
+    _printBar('Learning', learningCount, cards.length, yellow);
     _printBar('Young', youngCount, cards.length, green);
     _printBar('Mature', matureCount, cards.length, blue);
     print('');
 
     // Print stats
     printKeyValue('Total Cards', '${cards.length}');
-    printKeyValue(
-      'Due Now',
-      dueCount > 0 ? yellow('$dueCount') : green('0'),
-    );
+    printKeyValue('Due Now', dueCount > 0 ? yellow('$dueCount') : green('0'));
 
     if (cardsWithStability > 0) {
       final avgR = totalRetrievability / cardsWithStability;
@@ -151,10 +137,7 @@ class DeckStatsCommand extends Command<void> {
         'Avg Retrievability',
         '${(avgR * 100).toStringAsFixed(1)}%',
       );
-      printKeyValue(
-        'Avg Strength',
-        '${(avgS * 100).toStringAsFixed(1)}%',
-      );
+      printKeyValue('Avg Strength', '${(avgS * 100).toStringAsFixed(1)}%');
     }
 
     // Review history (30 days)
@@ -163,10 +146,10 @@ class DeckStatsCommand extends Command<void> {
 
     final thirtyDaysAgo =
         now.subtract(const Duration(days: 30)).toIso8601String();
-    final reps = db.query(
-      Queries.repetitionsForDeck30Days,
-      [deckId, thirtyDaysAgo],
-    );
+    final reps = db.query(Queries.repetitionsForDeck30Days, [
+      deckId,
+      thirtyDaysAgo,
+    ]);
 
     if (reps.isEmpty) {
       print(dim('  No reviews in the last 30 days.'));
@@ -184,27 +167,19 @@ class DeckStatsCommand extends Command<void> {
           unknownCount++;
         }
         if (rep['createdAt'] != null) {
-          final date = parseUtcDateTime(
-            rep['createdAt'] as String,
-          );
+          final date = parseUtcDateTime(rep['createdAt'] as String);
           final key = DateFormat('MM-dd').format(date);
           byDay[key] = (byDay[key] ?? 0) + 1;
         }
       }
 
-      printKeyValue(
-        '  Total Reviews',
-        '${reps.length}',
-      );
+      printKeyValue('  Total Reviews', '${reps.length}');
       printKeyValue('  Known', green('$knownCount'));
       printKeyValue('  Unknown', red('$unknownCount'));
 
       if (reps.isNotEmpty) {
         final accuracy = knownCount / reps.length * 100;
-        printKeyValue(
-          '  Accuracy',
-          '${accuracy.toStringAsFixed(1)}%',
-        );
+        printKeyValue('  Accuracy', '${accuracy.toStringAsFixed(1)}%');
       }
     }
 

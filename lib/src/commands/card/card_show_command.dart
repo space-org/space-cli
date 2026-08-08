@@ -44,29 +44,17 @@ class CardShowCommand extends Command<void> {
 
     print('');
     printKeyValue('ID', row['id'] as String);
-    printKeyValue(
-      'Deck ID',
-      row['deckId'] as String? ?? 'N/A',
-    );
+    printKeyValue('Deck ID', row['deckId'] as String? ?? 'N/A');
     printKeyValue('Position', '${row['position'] ?? 0}');
     print('');
-    printKeyValue(
-      'Front',
-      stripHtml(row['front'] as String? ?? ''),
-    );
-    printKeyValue(
-      'Back',
-      stripHtml(row['back'] as String? ?? ''),
-    );
+    printKeyValue('Front', stripHtml(row['front'] as String? ?? ''));
+    printKeyValue('Back', stripHtml(row['back'] as String? ?? ''));
 
     if (row['groupId'] != null) {
       printKeyValue('Group', row['groupId'] as String);
     }
     if (row['mirrorCardId'] != null) {
-      printKeyValue(
-        'Mirror Card',
-        row['mirrorCardId'] as String,
-      );
+      printKeyValue('Mirror Card', row['mirrorCardId'] as String);
     }
 
     print('');
@@ -76,9 +64,10 @@ class CardShowCommand extends Command<void> {
       print(dim('  No learning state (new card)'));
     } else {
       final streakKnown = (row['streakKnown'] as int?) ?? 0;
-      final fsrsStability = row['fsrsStability'] != null
-          ? (row['fsrsStability'] as num).toDouble()
-          : null;
+      final fsrsStability =
+          row['fsrsStability'] != null
+              ? (row['fsrsStability'] as num).toDouble()
+              : null;
       final fsrsState = row['fsrsState'] as int?;
 
       final maturity = computeMaturity(
@@ -95,10 +84,7 @@ class CardShowCommand extends Command<void> {
         final now = DateTime.now().toUtc();
         final isDue = dueDate.isBefore(now) || dueDate.isAtSameMomentAs(now);
         final dueStr = dateFormat.format(dueDate.toLocal());
-        printKeyValue(
-          '  Due',
-          isDue ? yellow(dueStr) : green(dueStr),
-        );
+        printKeyValue('  Due', isDue ? yellow(dueStr) : green(dueStr));
       }
 
       if (fsrsStability != null) {
@@ -109,20 +95,12 @@ class CardShowCommand extends Command<void> {
 
         // Calculate current retrievability
         if (row['fsrsLastReview'] != null) {
-          final lastReview = parseUtcDateTime(
-            row['fsrsLastReview'] as String,
-          );
+          final lastReview = parseUtcDateTime(row['fsrsLastReview'] as String);
           final elapsed =
               DateTime.now().toUtc().difference(lastReview).inHours / 24.0;
-          final r = calculateRetrievability(
-            fsrsStability,
-            elapsed,
-          );
+          final r = calculateRetrievability(fsrsStability, elapsed);
           final strength = calculateStrength(fsrsStability, r);
-          printKeyValue(
-            '  Retrievability',
-            '${(r * 100).toStringAsFixed(1)}%',
-          );
+          printKeyValue('  Retrievability', '${(r * 100).toStringAsFixed(1)}%');
           printKeyValue(
             '  Strength',
             '${(strength * 100).toStringAsFixed(1)}%',
@@ -140,10 +118,7 @@ class CardShowCommand extends Command<void> {
         printKeyValue('  Reps', '${row['fsrsReps']}');
       }
       if (row['fsrsLapses'] != null) {
-        printKeyValue(
-          '  Lapses',
-          '${row['fsrsLapses']}',
-        );
+        printKeyValue('  Lapses', '${row['fsrsLapses']}');
       }
     }
     print('');

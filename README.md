@@ -65,6 +65,74 @@ All commands accept ID prefixes — `ck3u` resolves to the full UUID as long as 
 
 Run `space --help` for the full command tree.
 
+## Use Space from Claude or Codex with MCP
+
+`space mcp` runs a local [Model Context Protocol](https://modelcontextprotocol.io/)
+server over stdio. It gives supported AI clients six purpose-built tools:
+
+| Tool | Effect |
+| ---- | ------ |
+| `list_decks` | Read deck summaries |
+| `get_deck` | Read one deck, its groups, and a bounded card page |
+| `search_cards` | Read matching cards |
+| `create_deck` | Create a deck |
+| `create_cards` | Atomically append up to 100 cards |
+| `update_card` | Replace a card's front and/or back |
+
+There are no delete, media, group-mutation, raw-SQL, network, or telemetry
+tools. `create_cards` is not retry-safe: retrying the same request can create
+duplicates.
+
+### Claude Code
+
+```sh
+claude mcp add --scope user space -- space mcp
+```
+
+### Codex
+
+```sh
+codex mcp add space -- space mcp
+```
+
+### Claude Desktop
+
+Add this entry to the `mcpServers` object in the Claude Desktop configuration:
+
+```json
+{
+  "mcpServers": {
+    "space": {
+      "command": "space",
+      "args": ["mcp"]
+    }
+  }
+}
+```
+
+If auto-detection does not find your database, pass an explicit path. For CLI
+configuration commands, replace `space mcp` with:
+
+```sh
+space --db-path /path/to/space.db mcp
+```
+
+For JSON configurations, use:
+
+```json
+{"command": "space", "args": ["--db-path", "/path/to/space.db", "mcp"]}
+```
+
+The MCP server itself only accesses the local database. Your chosen AI client
+controls approval prompts and may transmit tool inputs or results according to
+that product's privacy settings. Enabling the write tools grants the client
+permission to modify local Space data. The Space app performs normal PowerSync
+synchronization after local writes.
+
+This local stdio server works with clients that can launch local MCP processes.
+It does not connect directly to ChatGPT web, Claude web, or other products that
+require a remotely reachable HTTP MCP server.
+
 ## How it works
 
 - Reads the local SQLite file the Space desktop app maintains (PowerSync + Drift).
@@ -86,4 +154,4 @@ dart compile exe bin/space.dart -o bin/space
 ./bin/space --version
 ```
 
-Requires Dart SDK `^3.4.0`.
+Requires Dart SDK `^3.7.0`.

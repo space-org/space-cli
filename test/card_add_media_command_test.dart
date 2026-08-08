@@ -18,23 +18,20 @@ void main() {
     tmp = Directory.systemTemp.createTempSync('space-cli-test-');
     db = _InMemorySpaceDatabase.fresh();
     cardId = const Uuid().v4();
-    db.execute(
-      'INSERT INTO ps_data__Card (id, data) VALUES (?, ?)',
-      [
-        cardId,
-        jsonEncode({
-          'front': 'Q',
-          'back': 'A',
-          'position': 0,
-          'mirrorCardId': null,
-          'deckId': 'deck-1',
-          'groupId': null,
-          'createdAt': '2024-01-01T00:00:00.000Z',
-          'updatedAt': '2024-01-01T00:00:00.000Z',
-          'deletedAt': null,
-        }),
-      ],
-    );
+    db.execute('INSERT INTO ps_data__Card (id, data) VALUES (?, ?)', [
+      cardId,
+      jsonEncode({
+        'front': 'Q',
+        'back': 'A',
+        'position': 0,
+        'mirrorCardId': null,
+        'deckId': 'deck-1',
+        'groupId': null,
+        'createdAt': '2024-01-01T00:00:00.000Z',
+        'updatedAt': '2024-01-01T00:00:00.000Z',
+        'deletedAt': null,
+      }),
+    ]);
   });
 
   tearDown(() {
@@ -44,11 +41,7 @@ void main() {
 
   CommandRunner<void> runner() {
     return CommandRunner<void>('test', 'test')
-      ..addCommand(
-        _Card(
-          CardAddMediaCommand(db, mediaDirOverride: tmp.path),
-        ),
-      );
+      ..addCommand(_Card(CardAddMediaCommand(db, mediaDirOverride: tmp.path)));
   }
 
   test('copies file, appends markdown to selected side, writes crud', () async {
@@ -58,21 +51,20 @@ void main() {
     await runner().run(['card', 'add-media', cardId, src.path, '--alt', 'X']);
 
     // File exists with UUID v1 + .png extension
-    final files = tmp
-        .listSync()
-        .whereType<File>()
-        .where((f) => f.path != src.path)
-        .toList();
+    final files =
+        tmp
+            .listSync()
+            .whereType<File>()
+            .where((f) => f.path != src.path)
+            .toList();
     expect(files, hasLength(1));
     final stored = files.single;
     expect(stored.path, endsWith('.png'));
     expect(stored.readAsBytesSync(), [1, 2, 3, 4]);
 
     // Card back was updated with markdown embed
-    final row = db.queryOne(
-      'SELECT data FROM ps_data__Card WHERE id = ?',
-      [cardId],
-    )!;
+    final row =
+        db.queryOne('SELECT data FROM ps_data__Card WHERE id = ?', [cardId])!;
     final data = jsonDecode(row['data'] as String) as Map<String, dynamic>;
     final fileName = p.basename(stored.path);
     expect(data['back'], 'A\n\n![X](http://localhost/$fileName)');
@@ -105,10 +97,8 @@ void main() {
       'front-img',
     ]);
 
-    final row = db.queryOne(
-      'SELECT data FROM ps_data__Card WHERE id = ?',
-      [cardId],
-    )!;
+    final row =
+        db.queryOne('SELECT data FROM ps_data__Card WHERE id = ?', [cardId])!;
     final data = jsonDecode(row['data'] as String) as Map<String, dynamic>;
     expect(data['front'], startsWith('Q\n\n![front-img](http://localhost/'));
     expect(data['back'], 'A');
@@ -120,18 +110,17 @@ void main() {
     await runner().run(['card', 'add-media', cardId, src.path]);
 
     // No files copied besides the source
-    final extras = tmp
-        .listSync()
-        .whereType<File>()
-        .where((f) => f.path != src.path)
-        .toList();
+    final extras =
+        tmp
+            .listSync()
+            .whereType<File>()
+            .where((f) => f.path != src.path)
+            .toList();
     expect(extras, isEmpty);
 
     // Card unchanged
-    final row = db.queryOne(
-      'SELECT data FROM ps_data__Card WHERE id = ?',
-      [cardId],
-    )!;
+    final row =
+        db.queryOne('SELECT data FROM ps_data__Card WHERE id = ?', [cardId])!;
     final data = jsonDecode(row['data'] as String) as Map<String, dynamic>;
     expect(data['back'], 'A');
   });
@@ -142,11 +131,12 @@ void main() {
 
     await runner().run(['card', 'add-media', cardId, src.path]);
 
-    final extras = tmp
-        .listSync()
-        .whereType<File>()
-        .where((f) => f.path != src.path)
-        .toList();
+    final extras =
+        tmp
+            .listSync()
+            .whereType<File>()
+            .where((f) => f.path != src.path)
+            .toList();
     expect(extras, isEmpty);
   });
 }
@@ -170,14 +160,19 @@ class _InMemorySpaceDatabase implements SpaceDatabase {
   _InMemorySpaceDatabase._(this._db);
 
   factory _InMemorySpaceDatabase.fresh() {
-    final db = sqlite3.openInMemory()
-      ..execute('CREATE TABLE ps_data__Card (id TEXT PRIMARY KEY, data TEXT)')
-      ..execute(
-        'CREATE TABLE ps_crud (id INTEGER PRIMARY KEY AUTOINCREMENT, '
-        'data TEXT, tx_id INTEGER)',
-      )
-      ..execute('CREATE TABLE ps_tx (id INTEGER PRIMARY KEY, next_tx INTEGER)')
-      ..execute('INSERT INTO ps_tx (id, next_tx) VALUES (1, 1)');
+    final db =
+        sqlite3.openInMemory()
+          ..execute(
+            'CREATE TABLE ps_data__Card (id TEXT PRIMARY KEY, data TEXT)',
+          )
+          ..execute(
+            'CREATE TABLE ps_crud (id INTEGER PRIMARY KEY AUTOINCREMENT, '
+            'data TEXT, tx_id INTEGER)',
+          )
+          ..execute(
+            'CREATE TABLE ps_tx (id INTEGER PRIMARY KEY, next_tx INTEGER)',
+          )
+          ..execute('INSERT INTO ps_tx (id, next_tx) VALUES (1, 1)');
     return _InMemorySpaceDatabase._(db);
   }
 

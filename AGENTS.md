@@ -28,7 +28,7 @@ After compiling, `bin/space` is on PATH (configured in `~/.zshrc`).
 - `database.dart` — Abstract `SpaceDatabase` interface with `open()` factory. Accepts `readOnly` parameter (default `true`). Provides `query()`, `queryOne()`, `execute()`, and `transaction()` methods. Validates `ps_data__Deck` table exists.
 - `queries.dart` — All SQL as string constants. Read queries use PowerSync views (`"Deck"`, `"Card"`, `"LearningState"`, `"DeckMember"`, `"Repetition"`, `"CardGroup"`) which auto-extract JSON fields from `ps_data__*` tables. Write queries use `INSERT OR REPLACE` directly on `ps_data__*` tables (bypassing views).
 
-**Commands** (`lib/src/commands/`): Resource-verb pattern. Three top-level umbrella commands, each grouping sub-commands by verb. Each sub-command extends `Command<void>` and receives `SpaceDatabase` via constructor. All support prefix-matching on IDs (e.g. `space card show ck3u` resolves to the full UUID).
+**Commands** (`lib/src/commands/`): Resource-verb pattern. Three resource umbrella commands group sub-commands by verb, and `mcp` runs the local protocol server. Each sub-command extends `Command<void>` and receives `SpaceDatabase` via constructor. Resource commands support prefix-matching on IDs (e.g. `space card show ck3u` resolves to the full UUID).
 
 | Resource | Sub-commands |
 |----------|--------------|
@@ -37,6 +37,10 @@ After compiling, `bin/space` is on PATH (configured in `~/.zshrc`).
 | `group`  | `create`, `show`, `edit`, `delete`, `cards`, `move-cards` |
 
 Write commands (`create`, `edit`, `delete`, `reorder`, `move-cards`, `add-media`) use `writeDb`; read commands use `readDb`.
+
+**Shared operations** (`lib/src/operations/`): Presentation-neutral deck and card operations shared by human CLI commands and MCP tools. PowerSync write transactions, strict ID resolution, typed results, and stable operation errors belong here. This layer must not import `args`, terminal formatting, or MCP types.
+
+**Local MCP adapter** (`lib/src/mcp/` + `McpCommand`): `space mcp` serves six bounded tools over stdio using `dart_mcp`. It maps schemas and structured MCP results to the shared operations layer. Stdout is protocol-only; diagnostics go to stderr without user content. MCP handlers must not duplicate SQL, spawn the CLI, expose raw SQL, add network calls, or let uncaught SDK errors disclose stack traces.
 
 **Models** (`lib/src/models/`): Plain Dart classes with `fromRow(Map<String, dynamic>)` factories. No codegen. Models: `deck`, `card`, `learning_state`, `card_group`.
 

@@ -49,11 +49,7 @@ String resolveCardId(SpaceDatabase db, String partial) {
 }
 
 /// Resolves a partial group ID (prefix match) within a deck.
-String resolveGroupId(
-  SpaceDatabase db,
-  String partial,
-  String deckId,
-) {
+String resolveGroupId(SpaceDatabase db, String partial, String deckId) {
   if (partial.length >= 36) {
     return partial;
   }
@@ -80,10 +76,9 @@ String resolveAnyGroupId(SpaceDatabase db, String partial) {
     return partial;
   }
 
-  final matches = db.query(
-    'SELECT id FROM "CardGroup" WHERE id LIKE ?',
-    ['$partial%'],
-  );
+  final matches = db.query('SELECT id FROM "CardGroup" WHERE id LIKE ?', [
+    '$partial%',
+  ]);
 
   if (matches.length == 1) {
     return matches.first['id'] as String;

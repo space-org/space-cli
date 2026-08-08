@@ -8,13 +8,13 @@ DateTime parseUtcDateTime(String s) {
   return dt.isUtc
       ? dt
       : DateTime.utc(
-          dt.year,
-          dt.month,
-          dt.day,
-          dt.hour,
-          dt.minute,
-          dt.second,
-          dt.millisecond,
-          dt.microsecond,
-        );
+        dt.year,
+        dt.month,
+        dt.day,
+        dt.hour,
+        dt.minute,
+        dt.second,
+        dt.millisecond,
+        dt.microsecond,
+      );
 }

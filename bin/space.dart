@@ -5,6 +5,7 @@ import 'package:args/command_runner.dart';
 import 'package:space_cli/src/commands/card/card_command.dart';
 import 'package:space_cli/src/commands/deck/deck_command.dart';
 import 'package:space_cli/src/commands/group/group_command.dart';
+import 'package:space_cli/src/commands/mcp_command.dart';
 import 'package:space_cli/src/db/database.dart';
 import 'package:space_cli/src/formatting/colors.dart';
 
@@ -39,18 +40,20 @@ Future<void> main(List<String> arguments) async {
   final readDb = _LazyDatabase(dbPath);
   final writeDb = _LazyDatabase(dbPath, readOnly: false);
 
-  final runner = CommandRunner<void>(
-    'space',
-    'CLI for Space flashcard data.\n\n'
-        'Global options:\n'
-        '  --db-path <path>     Override database path\n'
-        '  --media-dir <path>   Override pending_media directory\n'
-        '  --no-color           Disable colored output\n'
-        '  --version            Show version',
-  )
-    ..addCommand(DeckCommand(readDb, writeDb))
-    ..addCommand(CardCommand(readDb, writeDb, mediaDir: mediaDir))
-    ..addCommand(GroupCommand(readDb, writeDb));
+  final runner =
+      CommandRunner<void>(
+          'space',
+          'CLI for Space flashcard data.\n\n'
+              'Global options:\n'
+              '  --db-path <path>     Override database path\n'
+              '  --media-dir <path>   Override pending_media directory\n'
+              '  --no-color           Disable colored output\n'
+              '  --version            Show version',
+        )
+        ..addCommand(DeckCommand(readDb, writeDb))
+        ..addCommand(CardCommand(readDb, writeDb, mediaDir: mediaDir))
+        ..addCommand(GroupCommand(readDb, writeDb))
+        ..addCommand(McpCommand(readDb, writeDb));
 
   try {
     await runner.run(filteredArgs);
@@ -85,15 +88,13 @@ class _LazyDatabase implements SpaceDatabase {
   List<Map<String, dynamic>> query(
     String sql, [
     List<Object?> params = const [],
-  ]) =>
-      _db.query(sql, params);
+  ]) => _db.query(sql, params);
 
   @override
   Map<String, dynamic>? queryOne(
     String sql, [
     List<Object?> params = const [],
-  ]) =>
-      _db.queryOne(sql, params);
+  ]) => _db.queryOne(sql, params);
 
   @override
   void execute(String sql, [List<Object?> params = const []]) =>

@@ -45,22 +45,10 @@ String getDefaultDbPath() {
     return sandboxed;
   } else if (Platform.isLinux) {
     final home = Platform.environment['HOME']!;
-    return p.join(
-      home,
-      '.local',
-      'share',
-      'app.getspace.space',
-      'space.db',
-    );
+    return p.join(home, '.local', 'share', 'app.getspace.space', 'space.db');
   } else if (Platform.isWindows) {
     final appData = Platform.environment['APPDATA']!;
-    return p.join(
-      appData,
-      'app.getspace.space',
-      'space.db',
-    );
+    return p.join(appData, 'app.getspace.space', 'space.db');
   }
-  throw UnsupportedError(
-    'Unsupported platform: ${Platform.operatingSystem}',
-  );
+  throw UnsupportedError('Unsupported platform: ${Platform.operatingSystem}');
 }

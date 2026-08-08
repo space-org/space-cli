@@ -57,6 +57,22 @@ WHERE c.deckId = ? AND c.deletedAt IS NULL
 ORDER BY c.position ASC
 ''';
 
+  static const cardsForDeckPage = '''
+SELECT c.id, c.front, c.back, c.position,
+  c.deckId, c.groupId,
+  c.mirrorCardId, c.createdAt
+FROM "Card" c
+WHERE c.deckId = ? AND c.deletedAt IS NULL
+ORDER BY c.position ASC
+LIMIT ? OFFSET ?
+''';
+
+  static const cardCountForDeck = '''
+SELECT COUNT(*) AS cardCount
+FROM "Card"
+WHERE deckId = ? AND deletedAt IS NULL
+''';
+
   static const singleCard = '''
 SELECT c.id, c.front, c.back, c.position,
   c.deckId, c.groupId,
@@ -95,7 +111,22 @@ LEFT JOIN "LearningState" ls ON ls.cardId = c.id
 WHERE c.deletedAt IS NULL
   AND (c.front LIKE ? OR c.back LIKE ?)
 ORDER BY d.name COLLATE NOCASE, c.position ASC
-LIMIT 50
+LIMIT ?
+''';
+
+  static const searchCardsInDeck = '''
+SELECT c.id, c.front, c.back, c.position,
+  c.deckId, c.groupId,
+  c.mirrorCardId, c.createdAt,
+  d.name AS deckName
+FROM "Card" c
+JOIN "Deck" d ON d.id = c.deckId
+  AND d.deletedAt IS NULL
+WHERE c.deletedAt IS NULL
+  AND (c.front LIKE ? OR c.back LIKE ?)
+  AND c.deckId = ?
+ORDER BY c.position ASC
+LIMIT ?
 ''';
 
   static const deckById = '''
