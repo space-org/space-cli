@@ -1,6 +1,6 @@
 # space-cli
 
-Command-line tool for querying and editing your local [Space](https://getspace.dev) flashcard database. Reads directly from the PowerSync SQLite file the Space app syncs locally — no network calls, no cloud round-trips.
+Command-line tool for querying and editing your local [Space](https://getspace.app) flashcard database. Reads directly from the PowerSync SQLite file the Space app syncs locally — no network calls, no cloud round-trips.
 
 ```
 $ space deck list
@@ -142,8 +142,8 @@ require a remotely reachable HTTP MCP server.
 
 ## Links
 
-- [Space website — CLI page](https://getspace.dev/cli)
-- [Space main app](https://getspace.dev/download)
+- [Space website — CLI page](https://getspace.app/cli)
+- [Space main app](https://getspace.app/download)
 - [Issue tracker](https://github.com/space-org/space-cli/issues)
 
 ## Building from source
