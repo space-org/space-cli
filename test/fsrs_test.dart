@@ -12,6 +12,14 @@ void main() {
       expect(calculateRetrievability(10, 10), closeTo(0.9, 0.001));
     });
 
+    test('follows the FSRS-6 curve beyond the due date', () {
+      expect(calculateRetrievability(10, 50), closeTo(0.761, 0.001));
+    });
+
+    test('treats a last review in the future as just reviewed', () {
+      expect(calculateRetrievability(1, -5), equals(1.0));
+    });
+
     test('returns 0 for 0 stability', () {
       expect(calculateRetrievability(0, 5), equals(0));
     });
